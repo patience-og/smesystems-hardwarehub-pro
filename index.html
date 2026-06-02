@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HardwareHub Pro</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Exo+2:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --steel:#0E1117;--steel2:#161B24;--steel3:#1E2533;
+  --chrome:#C8D0DC;--chrome2:#E8EEF5;--chrome3:#8A96A8;
+  --accent:#4FC3F7;--accent2:#81D4FA;--accent-glow:rgba(79,195,247,.15);
+  --gold:#FFB300;--gold2:#FFC933;
+  --red:#EF5350;--amber:#FFA726;--green:#66BB6A;
+  --rule:rgba(200,208,220,.12);--rule2:rgba(200,208,220,.06);
+  --ink:#E8EEF5;--muted:#8A96A8;
+  --metal-bg:linear-gradient(135deg,#1E2533 0%,#161B24 50%,#1A2030 100%);
+  --card-bg:linear-gradient(145deg,rgba(30,37,51,.95) 0%,rgba(22,27,36,.98) 100%);
+  --sidebar-w:235px;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;font-family:'Exo 2',sans-serif;font-size:14px;background:var(--steel);color:var(--ink)}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--steel2)}
+::-webkit-scrollbar-thumb{background:rgba(200,208,220,.2);border-radius:2px}
+
+/* LOGIN */
+#login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--steel);position:relative;overflow:hidden}
+#login-screen::before{content:'';position:absolute;inset:0;background:
+  repeating-linear-gradient(0deg,transparent,transparent 60px,rgba(79,195,247,.02) 60px,rgba(79,195,247,.02) 61px),
+  repeating-linear-gradient(90deg,transparent,transparent 60px,rgba(79,195,247,.02) 60px,rgba(79,195,247,.02) 61px);}
+#login-screen::after{content:'';position:absolute;bottom:-200px;left:50%;transform:translateX(-50%);width:800px;height:400px;background:radial-gradient(ellipse,rgba(79,195,247,.08) 0%,transparent 70%);pointer-events:none}
+.login-card{background:linear-gradient(145deg,#1E2533 0%,#161B24 100%);border:1px solid rgba(200,208,220,.1);border-top:1px solid rgba(200,208,220,.2);padding:44px 40px;width:400px;box-shadow:0 32px 80px rgba(0,0,0,.7),0 0 0 1px rgba(79,195,247,.05),inset 0 1px 0 rgba(255,255,255,.05);position:relative;z-index:1}
+.login-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(79,195,247,.4),transparent)}
+.login-logo{margin-bottom:32px}
+.login-logo .brand{font-family:'Rajdhani',sans-serif;font-size:34px;font-weight:700;color:var(--chrome2);letter-spacing:2px;line-height:1;text-transform:uppercase}
+.login-logo .brand span{color:var(--accent);text-shadow:0 0 20px rgba(79,195,247,.5)}
+.login-logo .sub{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:4px;text-transform:uppercase;margin-top:6px}
+.login-logo .pill{display:inline-block;background:rgba(79,195,247,.1);color:var(--accent);border:1px solid rgba(79,195,247,.3);font-family:'Share Tech Mono',monospace;font-size:9px;font-weight:400;letter-spacing:2px;text-transform:uppercase;padding:4px 12px;margin-top:10px}
+.form-group{margin-bottom:18px}
+.form-group label{display:block;font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.15em;margin-bottom:7px}
+.form-group input{width:100%;padding:12px 14px;border:1px solid rgba(200,208,220,.12);border-bottom:1px solid rgba(200,208,220,.2);background:rgba(255,255,255,.03);color:var(--chrome2);font-family:'Exo 2',sans-serif;font-size:14px;outline:none;transition:all .2s}
+.form-group input:focus{border-color:rgba(79,195,247,.4);background:rgba(79,195,247,.04);box-shadow:0 0 0 1px rgba(79,195,247,.1),inset 0 0 20px rgba(79,195,247,.03)}
+.form-group input::placeholder{color:rgba(200,208,220,.2)}
+.btn-login{width:100%;padding:14px;background:linear-gradient(135deg,rgba(79,195,247,.15) 0%,rgba(79,195,247,.08) 100%);border:1px solid rgba(79,195,247,.3);border-top:1px solid rgba(79,195,247,.5);color:var(--accent2);font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700;letter-spacing:3px;text-transform:uppercase;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.btn-login::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(79,195,247,.1),transparent);opacity:0;transition:.2s}
+.btn-login:hover{background:linear-gradient(135deg,rgba(79,195,247,.25) 0%,rgba(79,195,247,.15) 100%);box-shadow:0 0 20px rgba(79,195,247,.2),0 0 40px rgba(79,195,247,.1)}
+.btn-login:hover::after{opacity:1}
+.login-error{display:none;background:rgba(239,83,80,.1);border-left:2px solid var(--red);color:var(--red);padding:10px 14px;font-size:12px;margin-bottom:14px;font-family:'Share Tech Mono',monospace}
+.login-hint{margin-top:18px;padding:12px 14px;border:1px solid var(--rule);font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:.05em}
+.login-hint p{margin-bottom:2px}
+
+/* APP */
+#app{display:none;height:100vh;flex-direction:column}
+#app.visible{display:flex}
+.topbar{height:54px;background:linear-gradient(90deg,#0A0E15 0%,#111622 50%,#0A0E15 100%);display:flex;align-items:center;padding:0 22px;gap:16px;flex-shrink:0;border-bottom:1px solid rgba(200,208,220,.08);box-shadow:0 1px 0 rgba(79,195,247,.08),0 2px 20px rgba(0,0,0,.4)}
+.topbar::after{content:'';position:absolute;top:53px;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(79,195,247,.2),transparent);pointer-events:none}
+.topbar-brand{font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;color:var(--chrome2);letter-spacing:2px;text-transform:uppercase}
+.topbar-brand span{color:var(--accent);text-shadow:0 0 15px rgba(79,195,247,.4)}
+.topbar-spacer{flex:1}
+.user-badge{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.04);border:1px solid var(--rule);padding:5px 12px}
+.user-badge .avatar{width:28px;height:28px;background:linear-gradient(135deg,rgba(79,195,247,.3),rgba(79,195,247,.1));border:1px solid rgba(79,195,247,.3);display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:12px;font-weight:700;font-family:'Rajdhani',sans-serif}
+.user-badge .info .name{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;color:var(--chrome2);letter-spacing:1px;text-transform:uppercase}
+.user-badge .info .role{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+.btn-logout{background:rgba(239,83,80,.08);color:rgba(239,83,80,.7);border:1px solid rgba(239,83,80,.2);padding:6px 14px;font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .2s}
+.btn-logout:hover{background:rgba(239,83,80,.15);color:var(--red);border-color:rgba(239,83,80,.4)}
+
+.main-layout{display:flex;flex:1;overflow:hidden}
+.sidebar{width:var(--sidebar-w);background:linear-gradient(180deg,#0D1118 0%,#0A0E14 100%);flex-shrink:0;display:flex;flex-direction:column;border-right:1px solid rgba(200,208,220,.06)}
+.sidebar-nav{flex:1;padding:12px 0;overflow-y:auto}
+.nav-section{font-family:'Share Tech Mono',monospace;font-size:9px;color:rgba(200,208,220,.2);letter-spacing:.25em;text-transform:uppercase;padding:16px 20px 6px}
+.nav-item{display:flex;align-items:center;gap:12px;padding:10px 20px;cursor:pointer;transition:all .15s;color:rgba(200,208,220,.35);border-left:2px solid transparent;font-size:13px;font-weight:500;letter-spacing:.3px;position:relative}
+.nav-item:hover{background:rgba(79,195,247,.04);color:var(--chrome)}
+.nav-item.active{background:rgba(79,195,247,.06);color:var(--accent);border-left-color:var(--accent);font-weight:700}
+.nav-item.active::after{content:'';position:absolute;right:0;top:25%;bottom:25%;width:1px;background:rgba(79,195,247,.3)}
+.nav-item .icon{font-size:15px;width:20px;text-align:center;opacity:.7}
+.nav-item.active .icon{opacity:1}
+.sidebar-footer{padding:14px 20px;border-top:1px solid var(--rule2);font-family:'Share Tech Mono',monospace;font-size:9px;color:rgba(200,208,220,.15);letter-spacing:.5px;line-height:1.8}
+
+.content{flex:1;overflow-y:auto;background:var(--steel)}
+.view{display:none;padding:24px}
+.view.active{display:block}
+.view-header{margin-bottom:22px}
+.view-title{font-family:'Rajdhani',sans-serif;font-size:26px;font-weight:700;color:var(--chrome2);letter-spacing:1px;text-transform:uppercase;line-height:1}
+.view-sub{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);margin-top:5px;letter-spacing:.05em}
+
+.card{background:var(--card-bg);border:1px solid rgba(200,208,220,.08);border-top:1px solid rgba(200,208,220,.12);overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.03)}
+.card-header{padding:14px 20px;border-bottom:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.02)}
+.card-title{font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;color:var(--chrome);letter-spacing:1px;text-transform:uppercase}
+.card-body{padding:20px}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:14px;margin-bottom:22px}
+.kpi-card{background:var(--card-bg);border:1px solid rgba(200,208,220,.08);border-top:1px solid var(--accent);padding:18px 20px;position:relative;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.3)}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(79,195,247,.5),transparent)}
+.kpi-card::after{content:'';position:absolute;bottom:-20px;right:-20px;width:80px;height:80px;border-radius:50%;background:radial-gradient(circle,rgba(79,195,247,.06),transparent)}
+.kpi-card.blue{border-top-color:#448AFF}.kpi-card.blue::before{background:linear-gradient(90deg,transparent,rgba(68,138,255,.5),transparent)}
+.kpi-card.blue::after{background:radial-gradient(circle,rgba(68,138,255,.06),transparent)}
+.kpi-card.amber{border-top-color:var(--gold)}.kpi-card.amber::before{background:linear-gradient(90deg,transparent,rgba(255,179,0,.5),transparent)}
+.kpi-card.amber::after{background:radial-gradient(circle,rgba(255,179,0,.06),transparent)}
+.kpi-card.charcoal{border-top-color:var(--chrome3)}.kpi-card.charcoal::before{background:linear-gradient(90deg,transparent,rgba(138,150,168,.5),transparent)}
+.kpi-label{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.15em;margin-bottom:10px}
+.kpi-value{font-family:'Rajdhani',sans-serif;font-size:26px;font-weight:700;color:var(--chrome2);line-height:1;letter-spacing:.5px}
+.kpi-sub{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);margin-top:6px}
+
+table{width:100%;border-collapse:collapse}
+.table-wrap{overflow-x:auto}
+thead tr{background:linear-gradient(90deg,rgba(255,255,255,.04),rgba(255,255,255,.02))}
+thead th{padding:11px 14px;text-align:left;font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;white-space:nowrap;border-bottom:1px solid var(--rule)}
+tbody tr{border-bottom:1px solid var(--rule2);transition:background .1s}
+tbody tr:hover{background:rgba(79,195,247,.03)}
+tbody td{padding:11px 14px;font-size:13px;color:var(--chrome)}
+
+.btn{padding:8px 18px;border:none;font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:rgba(79,195,247,.12);color:var(--accent);border:1px solid rgba(79,195,247,.3)}.btn-primary:hover{background:rgba(79,195,247,.2);box-shadow:0 0 12px rgba(79,195,247,.15)}
+.btn-secondary{background:rgba(200,208,220,.06);color:var(--chrome);border:1px solid var(--rule)}.btn-secondary:hover{background:rgba(200,208,220,.1)}
+.btn-danger{background:rgba(239,83,80,.1);color:var(--red);border:1px solid rgba(239,83,80,.25)}.btn-danger:hover{background:rgba(239,83,80,.2)}
+.btn-credit{background:rgba(171,71,188,.12);color:#CE93D8;border:1px solid rgba(171,71,188,.3)}.btn-credit:hover{background:rgba(171,71,188,.2)}
+.btn-sm{padding:4px 11px;font-size:11px}
+
+.badge{display:inline-block;padding:2px 8px;font-family:'Share Tech Mono',monospace;font-size:9px;font-weight:400;letter-spacing:.8px;text-transform:uppercase;white-space:nowrap}
+.badge-green{background:rgba(102,187,106,.1);color:#66BB6A;border:1px solid rgba(102,187,106,.25)}
+.badge-red{background:rgba(239,83,80,.1);color:#EF5350;border:1px solid rgba(239,83,80,.25)}
+.badge-amber{background:rgba(255,167,38,.1);color:#FFA726;border:1px solid rgba(255,167,38,.25)}
+.badge-blue{background:rgba(68,138,255,.1);color:#448AFF;border:1px solid rgba(68,138,255,.25)}
+.badge-purple{background:rgba(171,71,188,.1);color:#CE93D8;border:1px solid rgba(171,71,188,.25)}
+.badge-orange{background:rgba(255,179,0,.1);color:var(--gold2);border:1px solid rgba(255,179,0,.25)}
+
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.form-row.cols3{grid-template-columns:1fr 1fr 1fr}
+.field{margin-bottom:14px}
+.field label{display:block;font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.15em;margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;padding:9px 12px;border:1px solid rgba(200,208,220,.1);border-bottom:1px solid rgba(200,208,220,.15);background:rgba(255,255,255,.03);color:var(--chrome2);font-family:'Exo 2',sans-serif;font-size:13px;outline:none;transition:all .2s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:rgba(79,195,247,.35);background:rgba(79,195,247,.03);box-shadow:inset 0 0 15px rgba(79,195,247,.03)}
+.field input::placeholder,.field textarea::placeholder{color:rgba(200,208,220,.2)}
+.field select option{background:#1E2533;color:var(--chrome2)}
+.field textarea{resize:vertical;min-height:72px}
+
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:1000;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal-overlay.open{display:flex}
+.modal{background:linear-gradient(145deg,#1A2030 0%,#141920 100%);border:1px solid rgba(200,208,220,.1);border-top:1px solid rgba(200,208,220,.2);width:90%;max-width:580px;max-height:90vh;overflow-y:auto;box-shadow:0 32px 80px rgba(0,0,0,.6),0 0 0 1px rgba(79,195,247,.04)}
+.modal::before{content:'';display:block;height:1px;background:linear-gradient(90deg,transparent,rgba(79,195,247,.4),transparent)}
+.modal-header{padding:16px 24px;border-bottom:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;color:var(--accent);letter-spacing:1.5px;text-transform:uppercase}
+.modal-close{background:none;border:none;color:rgba(200,208,220,.3);font-size:18px;cursor:pointer;line-height:1}
+.modal-close:hover{color:var(--chrome)}
+.modal-body{padding:22px}
+.modal-footer{padding:14px 24px;border-top:1px solid var(--rule);display:flex;gap:10px;justify-content:flex-end}
+
+.toolbar{display:flex;gap:12px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
+.search-box{flex:1;min-width:200px;display:flex;align-items:center;background:rgba(255,255,255,.03);border:1px solid rgba(200,208,220,.1);padding:0 12px;gap:8px}
+.search-box input{border:none;outline:none;padding:9px 0;font-size:13px;color:var(--chrome);width:100%;background:transparent;font-family:'Exo 2',sans-serif}
+.search-box input::placeholder{color:rgba(200,208,220,.2)}
+.search-box:focus-within{border-color:rgba(79,195,247,.3)}
+.chart-wrap{position:relative;height:220px}
+.sel-input{padding:9px 12px;border:1px solid rgba(200,208,220,.1);background:rgba(255,255,255,.03);color:var(--chrome);font-family:'Exo 2',sans-serif;font-size:13px;outline:none}
+.sel-input:focus{border-color:rgba(79,195,247,.3)}
+.sel-input option{background:#1E2533}
+
+/* POS */
+.pos-layout{display:grid;grid-template-columns:1fr 370px;gap:18px;height:calc(100vh - 130px)}
+.pos-left{overflow-y:auto}
+.pos-right{background:linear-gradient(180deg,#0D1118 0%,#0A0E14 100%);border:1px solid rgba(200,208,220,.08);border-top:1px solid rgba(79,195,247,.2);padding:18px;display:flex;flex-direction:column;gap:14px;color:var(--chrome)}
+.pos-right::before{content:'';display:block;height:1px;background:linear-gradient(90deg,transparent,rgba(79,195,247,.3),transparent);margin:-18px -18px 0;margin-bottom:0}
+.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px}
+.prod-tile{background:var(--card-bg);border:1px solid rgba(200,208,220,.08);padding:14px;cursor:pointer;transition:all .15s;position:relative;overflow:hidden}
+.prod-tile::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,rgba(79,195,247,.3),transparent);opacity:0;transition:.2s}
+.prod-tile:hover{border-color:rgba(79,195,247,.3);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.4),0 0 0 1px rgba(79,195,247,.1)}
+.prod-tile:hover::before{opacity:1}
+.prod-tile.out{opacity:.3;cursor:not-allowed}
+.prod-tile .prod-cat{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
+.prod-tile .prod-name{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;color:var(--chrome2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;line-height:1.2}
+.prod-tile .prod-price{font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;color:var(--accent);letter-spacing:.5px}
+.prod-tile .prod-stock{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);margin-top:3px}
+
+.cart-items{flex:1;overflow-y:auto}
+.cart-section-title{font-family:'Share Tech Mono',monospace;font-size:9px;color:rgba(200,208,220,.25);text-transform:uppercase;letter-spacing:.2em}
+.cart-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(200,208,220,.05)}
+.cart-item .ci-name{flex:1;font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--chrome)}
+.cart-item .ci-qty{display:flex;align-items:center;gap:5px}
+.cart-item .ci-qty button{width:20px;height:20px;border:1px solid rgba(200,208,220,.1);background:rgba(255,255,255,.04);color:var(--chrome);cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:.1s}
+.cart-item .ci-qty button:hover{background:rgba(79,195,247,.15);border-color:rgba(79,195,247,.3);color:var(--accent)}
+.cart-item .ci-qty span{min-width:20px;text-align:center;font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;color:var(--chrome2)}
+.cart-item .ci-total{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;color:var(--accent);min-width:75px;text-align:right}
+.cart-item .ci-del{background:none;border:none;color:rgba(200,208,220,.2);cursor:pointer;font-size:13px;padding:2px;transition:.15s}
+.cart-item .ci-del:hover{color:var(--red)}
+.cart-empty{text-align:center;padding:30px;color:rgba(200,208,220,.2);font-family:'Share Tech Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.1em;line-height:2}
+.cart-summary{border-top:1px solid rgba(200,208,220,.08);padding-top:12px}
+.cart-summary .row{display:flex;justify-content:space-between;padding:3px 0;font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted)}
+.cart-summary .total-row{font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;color:var(--accent);padding-top:8px;letter-spacing:.5px}
+.pos-payment{display:flex;flex-direction:column;gap:8px}
+.pay-methods{display:flex;gap:6px}
+.pay-method{flex:1;padding:8px 4px;background:rgba(255,255,255,.03);border:1px solid rgba(200,208,220,.1);text-align:center;cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;transition:all .15s;color:rgba(200,208,220,.4)}
+.pay-method:hover{background:rgba(79,195,247,.06);color:var(--chrome)}
+.pay-method.active{border-color:rgba(79,195,247,.4);background:rgba(79,195,247,.1);color:var(--accent);box-shadow:0 0 8px rgba(79,195,247,.1)}
+.pay-method.credit-method.active{border-color:rgba(171,71,188,.4);background:rgba(171,71,188,.1);color:#CE93D8}
+.customer-row{display:flex;gap:8px}
+.customer-row input{flex:1;background:rgba(255,255,255,.04);border:1px solid rgba(200,208,220,.1);padding:8px 10px;color:var(--chrome2);font-size:12px;outline:none;font-family:'Exo 2',sans-serif;transition:.2s}
+.customer-row input::placeholder{color:rgba(200,208,220,.2)}
+.customer-row input:focus{border-color:rgba(79,195,247,.3)}
+.btn-charge{padding:14px;background:linear-gradient(135deg,rgba(79,195,247,.2) 0%,rgba(79,195,247,.1) 100%);border:1px solid rgba(79,195,247,.35);border-top:1px solid rgba(79,195,247,.5);color:var(--accent2);font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700;cursor:pointer;letter-spacing:2px;text-transform:uppercase;width:100%;transition:all .2s;position:relative;overflow:hidden}
+.btn-charge:hover{background:linear-gradient(135deg,rgba(79,195,247,.3) 0%,rgba(79,195,247,.2) 100%);box-shadow:0 0 20px rgba(79,195,247,.2)}
+.btn-charge:disabled{opacity:.3;cursor:not-allowed}
+.btn-charge.credit-charge{background:linear-gradient(135deg,rgba(171,71,188,.2),rgba(171,71,188,.1));border-color:rgba(171,71,188,.35);color:#CE93D8}
+.btn-charge.credit-charge:hover{box-shadow:0 0 20px rgba(171,71,188,.2)}
+.amount-input{background:rgba(255,255,255,.04);border:1px solid rgba(200,208,220,.1);padding:9px 10px;color:var(--chrome2);font-size:13px;outline:none;width:100%;font-family:'Exo 2',sans-serif;transition:.2s}
+.amount-input::placeholder{color:rgba(200,208,220,.2)}
+.amount-input:focus{border-color:rgba(79,195,247,.3)}
+
+/* CREDIT TRACKER */
+.credit-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:20px}
+.credit-stat{background:var(--card-bg);border:1px solid rgba(200,208,220,.08);border-left:2px solid #CE93D8;padding:18px;box-shadow:0 4px 20px rgba(0,0,0,.3)}
+.credit-stat.paid{border-left-color:var(--green)}
+.credit-stat.overdue{border-left-color:var(--red)}
+.credit-stat .cs-label{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.15em;margin-bottom:8px}
+.credit-stat .cs-value{font-family:'Rajdhani',sans-serif;font-size:26px;font-weight:700;color:var(--chrome2);letter-spacing:.5px}
+
+/* RECEIPT */
+.receipt{font-family:'Share Tech Mono',monospace;font-size:11px;background:#fff;padding:24px;max-width:320px;margin:0 auto;line-height:1.7;color:#111}
+.receipt .r-logo{text-align:center;font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px}
+.receipt .r-center{text-align:center;color:#555;font-size:10px;margin-bottom:12px}
+.receipt .r-divider{border-top:1px dashed #ccc;margin:8px 0}
+.receipt .r-row{display:flex;justify-content:space-between}
+.receipt .r-total{font-size:13px;font-weight:bold;border-top:2px solid #000;padding-top:6px;margin-top:6px}
+.receipt .r-footer{text-align:center;color:#777;margin-top:12px;font-size:10px}
+
+/* DASH */
+.dash-grid{display:grid;grid-template-columns:2fr 1fr;gap:18px;margin-top:18px}
+.alert-row{display:flex;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.alert-tile{flex:1;min-width:140px;background:var(--card-bg);border:1px solid rgba(200,208,220,.08);padding:14px 16px;display:flex;align-items:center;gap:12px}
+.alert-tile.red{border-left:2px solid var(--red)}
+.alert-tile.amber{border-left:2px solid var(--amber)}
+.alert-tile.green{border-left:2px solid var(--green)}
+.alert-tile.purple{border-left:2px solid #CE93D8}
+.alert-tile .at-icon{font-size:20px;opacity:.8}
+.alert-tile .at-count{font-family:'Rajdhani',sans-serif;font-size:24px;font-weight:700;color:var(--chrome2)}
+.alert-tile .at-label{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+
+.loading{display:flex;align-items:center;justify-content:center;padding:40px;color:var(--muted);gap:10px;font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.spinner{width:18px;height:18px;border:1px solid rgba(200,208,220,.1);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast-wrap{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{padding:11px 16px;color:var(--chrome2);font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:.05em;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:slideIn .3s ease;max-width:320px;border:1px solid rgba(200,208,220,.1);backdrop-filter:blur(8px)}
+.toast.ok{background:rgba(14,17,23,.95);border-left:2px solid var(--green)}
+.toast.error{background:rgba(14,17,23,.95);border-left:2px solid var(--red)}
+.toast.info{background:rgba(14,17,23,.95);border-left:2px solid var(--accent)}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:none;opacity:1}}
+
+@media(max-width:768px){.sidebar{width:54px}.nav-item .label,.nav-section{display:none}.pos-layout,.dash-grid,.form-row{grid-template-columns:1fr}.kpi-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="brand">Hardware<span>Hub</span></div>
+      <div class="sub">Hardware & Tools Management</div>
+      <div class="pill">Pro Edition</div>
+    </div>
+    <div id="login-error" class="login-error"></div>
+    <div class="form-group"><label>Username</label><input type="text" id="inp-user" placeholder="Enter username" autocomplete="username"></div>
+    <div class="form-group"><label>Password</label><input type="password" id="inp-pass" placeholder="Enter password" autocomplete="current-password"></div>
+    <button class="btn-login" onclick="doLogin()">Sign In →</button>
+    <div class="login-hint">
+      <p>Demo accounts:</p>
+      <p>admin / admin123 &nbsp;|&nbsp; cashier / cashier123</p>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-brand">Hardware<span>Hub</span> Pro</div>
+    <div class="topbar-spacer"></div>
+    <div class="user-badge">
+      <div class="avatar" id="user-avatar">A</div>
+      <div class="info"><div class="name" id="user-name">Admin</div><div class="role" id="user-role">admin</div></div>
+    </div>
+    <button class="btn-logout" onclick="logout()">Sign Out</button>
+  </div>
+  <div class="main-layout">
+    <nav class="sidebar">
+      <div class="sidebar-nav">
+        <div class="nav-section">Main</div>
+        <div class="nav-item active" onclick="showView('dashboard',this)"><span class="icon">📈</span><span class="label">Dashboard</span></div>
+        <div class="nav-item" onclick="showView('pos',this)"><span class="icon">🔧</span><span class="label">Point of Sale</span></div>
+        <div class="nav-section">Stock</div>
+        <div class="nav-item" onclick="showView('inventory',this)"><span class="icon">📦</span><span class="label">Inventory</span></div>
+        <div class="nav-item" onclick="showView('customers',this)"><span class="icon">👥</span><span class="label">Customers</span></div>
+        <div class="nav-item" onclick="showView('sales-history',this)"><span class="icon">🧾</span><span class="label">Sales History</span></div>
+        <div class="nav-item" onclick="showView('expenses',this)"><span class="icon">💰</span><span class="label">Expenses</span></div>
+        <div class="nav-section">Credit</div>
+        <div class="nav-item" onclick="showView('credit',this)"><span class="icon">📋</span><span class="label">Credit Tracker</span></div>
+        <div class="nav-section">Reports</div>
+        <div class="nav-item" onclick="showView('reports',this)"><span class="icon">📊</span><span class="label">Reports</span></div>
+        <div class="nav-section">System</div>
+        <div class="nav-item" onclick="showView('settings',this)"><span class="icon">⚙️</span><span class="label">Settings</span></div>
+      </div>
+      <div class="sidebar-footer">SME Systems Studio<br>Patience Oduori</div>
+    </nav>
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div id="view-dashboard" class="view active">
+        <div class="view-header">
+          <div><div class="view-title">Dashboard</div><div class="view-sub">Live overview — <span id="dash-date"></span></div></div>
+        </div>
+        <div class="kpi-grid" id="kpi-grid"><div class="loading"><div class="spinner"></div>Loading...</div></div>
+        <div class="alert-row" id="alert-row"></div>
+        <div class="dash-grid">
+          <div class="card"><div class="card-header"><div class="card-title">Sales Trend — Last 7 Days</div></div><div class="card-body"><div class="chart-wrap"><canvas id="trend-chart"></canvas></div></div></div>
+          <div class="card"><div class="card-header"><div class="card-title">Revenue by Category</div></div><div class="card-body"><div class="chart-wrap"><canvas id="cat-chart"></canvas></div></div></div>
+        </div>
+        <div class="card" style="margin-top:20px"><div class="card-header"><div class="card-title">Recent Sales</div></div><div class="table-wrap" id="recent-sales-table"></div></div>
+      </div>
+
+      <!-- POS -->
+      <div id="view-pos" class="view">
+        <div class="view-header"><div><div class="view-title">Point of Sale</div><div class="view-sub">Click products to add to cart</div></div></div>
+        <div class="pos-layout">
+          <div class="pos-left">
+            <div class="toolbar">
+              <div class="search-box"><span>🔍</span><input type="text" id="pos-search" placeholder="Search products..." oninput="filterProducts(this.value)"></div>
+              <select class="sel-input" id="pos-cat-filter" onchange="filterProducts(document.getElementById('pos-search').value)">
+                <option value="">All Categories</option><option>Electrical</option><option>Plumbing</option><option>Tools</option><option>Paint</option><option>Building Materials</option><option>Fasteners</option><option>Roofing</option><option>Other</option>
+              </select>
+            </div>
+            <div class="product-grid" id="product-grid"><div class="loading"><div class="spinner"></div>Loading...</div></div>
+          </div>
+          <div class="pos-right">
+            <div class="cart-section-title">Shopping Cart</div>
+            <div class="cart-items" id="cart-items"><div class="cart-empty">Cart is empty<br>Click a product to add</div></div>
+            <div class="cart-summary" id="cart-summary" style="display:none">
+              <div class="row"><span>Subtotal</span><span id="cart-subtotal">KES 0</span></div>
+              <div class="row total-row"><span>TOTAL</span><span id="cart-total">KES 0</span></div>
+            </div>
+            <div class="pos-payment">
+              <div style="font-size:10px;font-weight:700;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.12em;font-family:'Barlow Condensed',sans-serif">Payment Method</div>
+              <div class="pay-methods">
+                <div class="pay-method active" onclick="setPayMethod('M-Pesa',this)">M-Pesa</div>
+                <div class="pay-method" onclick="setPayMethod('Cash',this)">Cash</div>
+                <div class="pay-method credit-method" onclick="setPayMethod('Credit',this)">Credit</div>
+              </div>
+              <div id="cash-row" style="display:none">
+                <input type="number" class="amount-input" id="amount-paid" placeholder="Amount received" oninput="calcChange()">
+                <div id="change-display" style="font-size:12px;color:rgba(255,255,255,.4);margin-top:4px;text-align:right;font-family:'Barlow Condensed',sans-serif"></div>
+              </div>
+              <div id="credit-row" style="display:none">
+                <input type="date" class="amount-input" id="credit-due" style="margin-bottom:6px">
+                <div style="font-size:10px;color:rgba(255,255,255,.3);font-family:'Barlow Condensed',sans-serif;letter-spacing:.5px">PAYMENT DUE DATE</div>
+              </div>
+              <div class="customer-row">
+                <input type="text" id="cust-name" placeholder="Customer name (required for credit)">
+                <input type="text" id="cust-phone" placeholder="Phone">
+              </div>
+              <button class="btn-charge" id="btn-charge" onclick="processSale()" disabled>
+                CHARGE — <span id="charge-amount">KES 0</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INVENTORY -->
+      <div id="view-inventory" class="view">
+        <div class="view-header"><div><div class="view-title">Product Inventory</div><div class="view-sub">Manage stock, pricing and product details</div></div></div>
+        <div class="toolbar">
+          <div class="search-box"><span>🔍</span><input type="text" id="inv-search" placeholder="Search products..." oninput="filterInventory(this.value)"></div>
+          <select class="sel-input" id="inv-status-filter" onchange="filterInventory(document.getElementById('inv-search').value)">
+            <option value="">All Status</option><option>In Stock</option><option>Low Stock</option><option>Out of Stock</option>
+          </select>
+          <button class="btn btn-primary" onclick="openAddProduct()">+ Add Product</button>
+        </div>
+        <div class="card"><div class="table-wrap" id="inv-table"><div class="loading"><div class="spinner"></div>Loading...</div></div></div>
+      </div>
+
+      <!-- CUSTOMERS -->
+      <div id="view-customers" class="view">
+        <div class="view-header"><div><div class="view-title">Customer Database</div><div class="view-sub">Track customers and purchase history</div></div></div>
+        <div class="toolbar">
+          <div class="search-box"><span>🔍</span><input type="text" id="cust-search" placeholder="Search customers..." oninput="filterCustomers(this.value)"></div>
+          <button class="btn btn-primary" onclick="openAddCustomer()">+ Add Customer</button>
+        </div>
+        <div class="card"><div class="table-wrap" id="cust-table"><div class="loading"><div class="spinner"></div>Loading...</div></div></div>
+      </div>
+
+      <!-- SALES HISTORY -->
+      <div id="view-sales-history" class="view">
+        <div class="view-header"><div><div class="view-title">Sales History</div><div class="view-sub">All transactions — click a row to view receipt</div></div></div>
+        <div class="toolbar"><div class="search-box"><span>🔍</span><input type="text" id="sales-search" placeholder="Search by customer or receipt..." oninput="filterSales(this.value)"></div></div>
+        <div class="card"><div class="table-wrap" id="sales-table"><div class="loading"><div class="spinner"></div>Loading...</div></div></div>
+      </div>
+
+      <!-- EXPENSES -->
+      <div id="view-expenses" class="view">
+        <div class="view-header"><div><div class="view-title">Expenses</div><div class="view-sub">Track all business costs</div></div></div>
+        <div class="toolbar">
+          <div class="search-box"><span>🔍</span><input type="text" id="exp-search" placeholder="Search expenses..." oninput="filterExpenses(this.value)"></div>
+          <button class="btn btn-primary" onclick="openAddExpense()">+ Add Expense</button>
+        </div>
+        <div class="card"><div class="table-wrap" id="exp-table"><div class="loading"><div class="spinner"></div>Loading...</div></div></div>
+      </div>
+
+      <!-- CREDIT TRACKER -->
+      <div id="view-credit" class="view">
+        <div class="view-header"><div><div class="view-title">Credit Tracker</div><div class="view-sub">Track customer debts and payments</div></div></div>
+        <div class="credit-summary" id="credit-summary"></div>
+        <div class="toolbar">
+          <div class="search-box"><span>🔍</span><input type="text" id="credit-search" placeholder="Search by customer..." oninput="filterCredit(this.value)"></div>
+          <select class="sel-input" id="credit-status-filter" onchange="filterCredit(document.getElementById('credit-search').value)">
+            <option value="">All</option><option>Unpaid</option><option>Partial</option><option>Paid</option><option>Overdue</option>
+          </select>
+        </div>
+        <div class="card"><div class="table-wrap" id="credit-table"><div class="loading"><div class="spinner"></div>Loading...</div></div></div>
+      </div>
+
+      <!-- REPORTS -->
+      <div id="view-reports" class="view">
+        <div class="view-header"><div><div class="view-title">Reports & Analytics</div><div class="view-sub">Financial performance and stock health</div></div></div>
+        <div class="form-row" style="max-width:500px;margin-bottom:20px">
+          <div class="field"><label>From Date</label><input type="date" id="rpt-start"></div>
+          <div class="field"><label>To Date</label><input type="date" id="rpt-end"></div>
+        </div>
+        <div style="display:flex;gap:10px;margin-bottom:24px;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="runReport('pl')">Profit & Loss</button>
+          <button class="btn btn-secondary" onclick="runReport('sales')">Sales Report</button>
+          <button class="btn btn-secondary" onclick="runReport('lowstock')">Low Stock</button>
+          <button class="btn btn-credit" onclick="runReport('credit')">Credit Summary</button>
+        </div>
+        <div id="report-output"></div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div id="view-settings" class="view">
+        <div class="view-header"><div><div class="view-title">Settings</div><div class="view-sub">Configure your hardware shop system</div></div></div>
+        <div class="card" style="max-width:620px">
+          <div class="card-header"><div class="card-title">Shop Details</div></div>
+          <div class="card-body" id="settings-form"><div class="loading"><div class="spinner"></div>Loading...</div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modal-product">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title" id="prod-modal-title">Add New Product</div><button class="modal-close" onclick="closeModal('modal-product')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="prod-id">
+      <div class="form-row">
+        <div class="field"><label>Product Name *</label><input type="text" id="prod-name" placeholder="e.g. 3-inch PVC Pipe"></div>
+        <div class="field"><label>Category *</label><select id="prod-cat"><option>Electrical</option><option>Plumbing</option><option>Tools</option><option>Paint</option><option>Building Materials</option><option>Fasteners</option><option>Roofing</option><option>Other</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>SKU / Item Code</label><input type="text" id="prod-sku" placeholder="HW-001"></div>
+        <div class="field"><label>Unit</label><input type="text" id="prod-unit" placeholder="pcs / metres / kg / litres"></div>
+      </div>
+      <div class="form-row cols3">
+        <div class="field"><label>Current Stock *</label><input type="number" id="prod-stock" value="0" min="0"></div>
+        <div class="field"><label>Min Stock Level</label><input type="number" id="prod-min" value="5" min="0"></div>
+        <div class="field"></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>Unit Cost (KES)</label><input type="number" id="prod-cost" value="0"></div>
+        <div class="field"><label>Selling Price (KES) *</label><input type="number" id="prod-price" value="0"></div>
+      </div>
+      <div class="field"><label>Description</label><textarea id="prod-desc" placeholder="Optional notes about this product"></textarea></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('modal-product')">Cancel</button><button class="btn btn-primary" onclick="saveProduct()">Save Product</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-customer">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Add Customer</div><button class="modal-close" onclick="closeModal('modal-customer')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="field"><label>Full Name *</label><input type="text" id="nc-name" placeholder="Customer name"></div>
+        <div class="field"><label>Phone *</label><input type="text" id="nc-phone" placeholder="+254 7xx xxx xxx"></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>Business Name</label><input type="text" id="nc-biz" placeholder="e.g. Kamau Contractors"></div>
+        <div class="field"><label>Email</label><input type="email" id="nc-email" placeholder="email@example.com"></div>
+      </div>
+      <div class="field"><label>Notes</label><textarea id="nc-notes" placeholder="Any relevant notes"></textarea></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('modal-customer')">Cancel</button><button class="btn btn-primary" onclick="saveCustomer()">Save Customer</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-expense">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title" id="exp-modal-title">Add Expense</div><button class="modal-close" onclick="closeModal('modal-expense')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="exp-id">
+      <div class="form-row">
+        <div class="field"><label>Category *</label>
+          <select id="exp-cat"><option>Stock Purchase</option><option>Utilities</option><option>Rent</option><option>Salaries</option><option>Transport</option><option>Marketing</option><option>Equipment</option><option>Miscellaneous</option></select>
+        </div>
+        <div class="field"><label>Amount (KES) *</label><input type="number" id="exp-amount" min="0"></div>
+      </div>
+      <div class="field"><label>Description *</label><input type="text" id="exp-desc" placeholder="What was this for?"></div>
+      <div class="field"><label>Notes</label><textarea id="exp-notes" placeholder="Optional notes"></textarea></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('modal-expense')">Cancel</button><button class="btn btn-primary" onclick="saveExpense()">Save Expense</button></div>
+  </div>
+</div>
+
+<!-- CREDIT PAYMENT MODAL -->
+<div class="modal-overlay" id="modal-credit-pay">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Record Payment</div><button class="modal-close" onclick="closeModal('modal-credit-pay')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="cp-credit-id">
+      <div id="cp-info" style="background:var(--light);padding:14px;border-radius:2px;margin-bottom:16px;font-size:13px"></div>
+      <div class="form-row">
+        <div class="field"><label>Amount Paid (KES) *</label><input type="number" id="cp-amount" min="0" placeholder="Enter amount received"></div>
+        <div class="field"><label>Payment Method</label><select id="cp-method"><option>M-Pesa</option><option>Cash</option></select></div>
+      </div>
+      <div class="field"><label>Notes</label><input type="text" id="cp-notes" placeholder="Optional notes"></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('modal-credit-pay')">Cancel</button><button class="btn btn-credit" onclick="saveCreditPayment()">Record Payment</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-receipt">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Receipt</div><button class="modal-close" onclick="closeModal('modal-receipt')">✕</button></div>
+    <div class="modal-body" id="receipt-content"></div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('modal-receipt')">Close</button><button class="btn btn-primary" onclick="window.print()">🖨️ Print</button></div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toasts"></div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────────────────────────
+var STATE={
+  user:null,
+  settings:{shopName:'HardwareHub Pro',currency:'KES'},
+  inventory:[],customers:[],sales:[],expenses:[],credits:[],
+  cart:[],payMethod:'M-Pesa',
+  trendChart:null,catChart:null
+};
+
+
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+function kes(n){return(STATE.settings.currency||'KES')+' '+Number(n||0).toLocaleString('en-KE',{minimumFractionDigits:0});}
+function fmt(d){if(!d)return'';return String(d).substring(0,10);}
+function toast(msg,type){var el=document.createElement('div');el.className='toast '+(type||'success');el.textContent=msg;document.getElementById('toasts').appendChild(el);setTimeout(function(){el.remove();},3500);}
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function uid(){return'id_'+Date.now()+'_'+Math.random().toString(36).slice(2,7);}
+
+// ─── LOGIN ────────────────────────────────────────────────────────────────────
+function doLogin(){
+  var u=document.getElementById('inp-user').value.trim(),p=document.getElementById('inp-pass').value;
+  if(!u||!p){showErr('Please enter username and password');return;}
+  google.script.run
+    .withSuccessHandler(function(r){
+      if(r.success){
+        STATE.user=r.user;
+        document.getElementById('login-screen').style.display='none';
+        document.getElementById('app').classList.add('visible');
+        document.getElementById('user-name').textContent=r.user.name;
+        document.getElementById('user-role').textContent=r.user.role;
+        document.getElementById('user-avatar').textContent=r.user.name.charAt(0).toUpperCase();
+        document.getElementById('dash-date').textContent=new Date().toDateString();
+        loadDashboard();loadInventory();
+      }else{showErr(r.error||'Login failed');}
+    })
+    .withFailureHandler(function(e){showErr(e.message);})
+    .loginUser(u,p);
+}
+function showErr(msg){var el=document.getElementById('login-error');el.textContent=msg;el.style.display='block';setTimeout(function(){el.style.display='none';},4000);}
+document.getElementById('inp-pass').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin();});
+function logout(){STATE.user=null;STATE.cart=[];document.getElementById('app').classList.remove('visible');document.getElementById('login-screen').style.display='flex';document.getElementById('inp-user').value='';document.getElementById('inp-pass').value='';}
+
+// ─── NAV ──────────────────────────────────────────────────────────────────────
+function showView(name,el){
+  document.querySelectorAll('.view').forEach(function(v){v.classList.remove('active');});
+  document.querySelectorAll('.nav-item').forEach(function(n){n.classList.remove('active');});
+  var v=document.getElementById('view-'+name);if(v)v.classList.add('active');
+  if(el)el.classList.add('active');
+  if(name==='dashboard')loadDashboard();
+  if(name==='pos')loadInventoryForPOS();
+  if(name==='inventory')loadInventory();
+  if(name==='customers')loadCustomers();
+  if(name==='sales-history')loadSalesHistory();
+  if(name==='expenses')loadExpenses();
+  if(name==='credit')loadCredit();
+  if(name==='settings')loadSettingsForm();
+}
+
+// ─── SETTINGS ─────────────────────────────────────────────────────────────────
+function loadSettings(cb){google.script.run.withSuccessHandler(function(r){if(r.success)STATE.settings=r.data;if(cb)cb();}).withFailureHandler(function(){if(cb)cb();}).getSettings();}
+
+// ─── DASHBOARD ────────────────────────────────────────────────────────────────
+function loadDashboard(){
+  document.getElementById('kpi-grid').innerHTML='<div class="loading"><div class="spinner"></div>Loading...</div>';
+  google.script.run.withSuccessHandler(renderDashboard).withFailureHandler(function(e){document.getElementById('kpi-grid').innerHTML='<div style="padding:20px;color:red;font-weight:bold">Error: '+e.message+'</div>';}).getDashboard();
+}
+function renderDashboard(r){
+  if(!r||!r.success){document.getElementById("kpi-grid").innerHTML="<div style='padding:20px;color:red;font-weight:bold'>Dashboard error: "+(r?r.error:"No response")+"</div>";return;}
+  var d=r;
+  document.getElementById('kpi-grid').innerHTML=
+    kpiCard("Today's Revenue",kes(d.totalRev),d.totalTxns+' transactions','')+
+    kpiCard('This Month',kes(d.totalRev),d.totalTxns+' transactions','blue')+
+    kpiCard('Outstanding Credit',kes(d.totalCredit||0),(d.creditAccounts||0)+' accounts','charcoal')+
+    kpiCard('Products',d.totalProds,'items in inventory','amber');
+  document.getElementById('alert-row').innerHTML=
+    alertTile('🟠',d.lowStock,'Low Stock','amber')+
+    alertTile('⛔',d.outStock,'Out of Stock','red')+
+    alertTile('📋',d.overdueCredit||0,'Credit Overdue','red')+
+    alertTile('✅',d.totalProds-d.lowStock-d.outStock,'In Stock','green');
+  if(STATE.trendChart)STATE.trendChart.destroy();
+  STATE.trendChart=new Chart(document.getElementById('trend-chart').getContext('2d'),{type:'bar',data:{labels:Object.keys(d.trend).map(function(k){return k.slice(5);}),datasets:[{label:'Revenue',data:Object.values(d.trend),backgroundColor:'rgba(232,93,4,.75)',borderColor:'#E85D04',borderWidth:2,borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'#EFF2F2'}},x:{grid:{display:false}}}}});
+  var cats=Object.keys(d.catRev||{}).slice(0,8);
+  if(STATE.catChart)STATE.catChart.destroy();
+  STATE.catChart=new Chart(document.getElementById('cat-chart').getContext('2d'),{type:'doughnut',data:{labels:cats,datasets:[{data:cats.map(function(c){return d.catRev[c];}),backgroundColor:['#1C2B2B','#E85D04','#F97316','#2563EB','#D97706','#7C3AED','#059669','#C0392B']}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:11},boxWidth:12}}}}});
+  var rows=(d.recent||[]).map(function(s){var bc=s.payment==='Credit'?'badge-purple':s.payment==='M-Pesa'?'badge-green':'badge-blue';return'<tr><td>'+fmt(s.date)+'</td><td>'+(s.customer||'Walk-in')+'</td><td>'+s.receiptNo+'</td><td>'+kes(s.total)+'</td><td><span class="badge '+bc+'">'+s.payment+'</span></td></tr>';}).join('');
+  document.getElementById('recent-sales-table').innerHTML='<table><thead><tr><th>Date</th><th>Customer</th><th>Receipt</th><th>Total</th><th>Payment</th></tr></thead><tbody>'+(rows||'<tr><td colspan="5" style="text-align:center;color:#aaa;padding:20px">No sales yet</td></tr>')+'</tbody></table>';
+}
+function kpiCard(l,v,s,c){return'<div class="kpi-card '+c+'"><div class="kpi-label">'+l+'</div><div class="kpi-value">'+v+'</div><div class="kpi-sub">'+s+'</div></div>';}
+function alertTile(icon,count,label,cls){return'<div class="alert-tile '+cls+'"><div class="at-icon">'+icon+'</div><div><div class="at-count">'+(count||0)+'</div><div class="at-label">'+label+'</div></div></div>';}
+
+// ─── INVENTORY ────────────────────────────────────────────────────────────────
+function renderInventoryTable(data){
+  if(!data||!data.length){document.getElementById('inv-table').innerHTML='<div style="padding:30px;text-align:center;color:#aaa">No products found.</div>';return;}
+  var rows=data.map(function(p){var sc=p.status==='In Stock'?'badge-green':p.status==='Low Stock'?'badge-amber':'badge-red';return'<tr><td><strong>'+p.name+'</strong></td><td><span class="badge badge-orange">'+p.category+'</span></td><td>'+(p.sku||'—')+'</td><td>'+(p.unit||'pcs')+'</td><td><strong>'+p.stock+'</strong></td><td>'+p.minStock+'</td><td>'+kes(p.costPrice)+'</td><td><strong>'+kes(p.sellingPrice)+'</strong></td><td><span class="badge '+sc+'">'+p.status+'</span></td><td style="white-space:nowrap"><button class="btn btn-sm btn-secondary" style="margin-right:4px" onclick="openEditProduct(\''+p.id+'\')">Edit</button><button class="btn btn-sm btn-danger" onclick="delProduct(\''+p.id+'\')">Del</button></td></tr>';}).join('');
+  document.getElementById('inv-table').innerHTML='<table><thead><tr><th>Product</th><th>Category</th><th>SKU</th><th>Unit</th><th>Stock</th><th>Min</th><th>Cost</th><th>Price</th><th>Status</th><th>Actions</th></tr></thead><tbody>'+rows+'</tbody></table>';
+}
+function filterInventory(q){var st=document.getElementById('inv-status-filter').value;renderInventoryTable(STATE.inventory.filter(function(p){return(!q||p.name.toLowerCase().includes(q.toLowerCase())||p.category.toLowerCase().includes(q.toLowerCase()))&&(!st||p.status===st);}));}
+function openAddProduct(){document.getElementById('prod-id').value='';document.getElementById('prod-modal-title').textContent='Add New Product';['prod-name','prod-sku','prod-unit','prod-desc'].forEach(function(id){document.getElementById(id).value='';});document.getElementById('prod-stock').value=0;document.getElementById('prod-min').value=5;document.getElementById('prod-cost').value=0;document.getElementById('prod-price').value=0;openModal('modal-product');}
+function openEditProduct(id){var p=STATE.inventory.find(function(x){return x.id===id;});if(!p)return;document.getElementById('prod-id').value=p.id;document.getElementById('prod-modal-title').textContent='Edit Product';document.getElementById('prod-name').value=p.name;document.getElementById('prod-cat').value=p.category;document.getElementById('prod-sku').value=p.sku;document.getElementById('prod-unit').value=p.unit;document.getElementById('prod-stock').value=p.stock;document.getElementById('prod-min').value=p.minStock;document.getElementById('prod-cost').value=p.costPrice;document.getElementById('prod-price').value=p.sellingPrice;document.getElementById('prod-desc').value=p.description;openModal('modal-product');}
+function saveProduct(){var name=document.getElementById('prod-name').value.trim(),price=document.getElementById('prod-price').value;if(!name||!price){toast('Name and price are required','error');return;}var data={id:document.getElementById('prod-id').value,name:name,category:document.getElementById('prod-cat').value,sku:document.getElementById('prod-sku').value,unit:document.getElementById('prod-unit').value||'pcs',stock:document.getElementById('prod-stock').value,minStock:document.getElementById('prod-min').value,costPrice:document.getElementById('prod-cost').value,sellingPrice:price,description:document.getElementById('prod-desc').value};google.script.run.withSuccessHandler(function(r){if(r.success){toast(data.id?'Product updated!':'Product added!');closeModal('modal-product');loadInventory();}else toast(r.error,'error');})[data.id?'updateProduct':'addProduct'](data);}
+function delProduct(id){if(!confirm('Delete this product?'))return;google.script.run.withSuccessHandler(function(r){if(r.success){toast('Deleted');loadInventory();}else toast(r.error,'error');}).deleteProduct(id);}
+function loadInventory(){document.getElementById('inv-table').innerHTML='<div class="loading"><div class="spinner"></div>Loading...</div>';google.script.run.withSuccessHandler(function(r){if(r.success){STATE.inventory=r.data;renderInventoryTable(r.data);}else toast(r.error,'error');}).getInventory();}
+
+// ─── POS ──────────────────────────────────────────────────────────────────────
+function renderProductGrid(q){
+  var cat=document.getElementById('pos-cat-filter').value;
+  var filtered=STATE.inventory.filter(function(p){return(!q||p.name.toLowerCase().includes(q.toLowerCase()))&&(!cat||p.category===cat);});
+  if(!filtered.length){document.getElementById('product-grid').innerHTML='<div class="loading" style="grid-column:1/-1">No products found</div>';return;}
+  document.getElementById('product-grid').innerHTML=filtered.map(function(p){var out=p.status==='Out of Stock';return'<div class="prod-tile '+(out?'out':'')+'" onclick="'+(out?'':'addToCart(\''+p.id+'\')')+'"><div class="prod-cat">'+p.category+'</div><div class="prod-name">'+p.name+'</div><div class="prod-price">'+kes(p.sellingPrice)+'</div><div class="prod-stock">'+(p.unit||'pcs')+' · Stock: '+p.stock+(out?' — OUT':'')+'</div></div>';}).join('');
+}
+function filterProducts(q){renderProductGrid(q);}
+function loadInventoryForPOS(){document.getElementById('product-grid').innerHTML='<div class="loading"><div class="spinner"></div>Loading...</div>';google.script.run.withSuccessHandler(function(r){if(r.success){STATE.inventory=r.data;renderProductGrid('');}}).getInventory();}
+function addToCart(id){var p=STATE.inventory.find(function(x){return x.id===id;});if(!p)return;var existing=STATE.cart.find(function(c){return c.id===id;});if(existing){if(existing.qty>=p.stock){toast('Not enough stock!','error');return;}existing.qty++;}else{STATE.cart.push({id:id,name:p.name,price:p.sellingPrice,qty:1,category:p.category});}renderCart();toast(p.name+' added','info');}
+function changeQty(idx,delta){STATE.cart[idx].qty+=delta;if(STATE.cart[idx].qty<=0)STATE.cart.splice(idx,1);renderCart();}
+function removeFromCart(idx){STATE.cart.splice(idx,1);renderCart();}
+function renderCart(){
+  var total=STATE.cart.reduce(function(s,c){return s+c.price*c.qty;},0);
+  var btn=document.getElementById('btn-charge');
+  var isCredit=STATE.payMethod==='Credit';
+  btn.innerHTML='<span>'+(isCredit?'RECORD CREDIT':'CHARGE')+'</span> — <span id="charge-amount">'+kes(total)+'</span>';
+  btn.className='btn-charge'+(isCredit?' credit-charge':'');
+  btn.disabled=!STATE.cart.length;
+  if(!STATE.cart.length){document.getElementById('cart-items').innerHTML='<div class="cart-empty">Cart is empty<br>Click a product to add</div>';document.getElementById('cart-summary').style.display='none';return;}
+  document.getElementById('cart-summary').style.display='block';
+  document.getElementById('cart-subtotal').textContent=kes(total);
+  document.getElementById('cart-total').textContent=kes(total);
+  document.getElementById('cart-items').innerHTML=STATE.cart.map(function(c,i){return'<div class="cart-item"><div class="ci-name">'+c.name+'</div><div class="ci-qty"><button onclick="changeQty('+i+',-1)">−</button><span>'+c.qty+'</span><button onclick="changeQty('+i+',1)">+</button></div><div class="ci-total">'+kes(c.price*c.qty)+'</div><button class="ci-del" onclick="removeFromCart('+i+')">✕</button></div>';}).join('');
+  calcChange();
+}
+function setPayMethod(method,el){
+  STATE.payMethod=method;
+  document.querySelectorAll('.pay-method').forEach(function(e){e.classList.remove('active');});
+  el.classList.add('active');
+  document.getElementById('cash-row').style.display=method==='Cash'?'block':'none';
+  document.getElementById('credit-row').style.display=method==='Credit'?'block':'none';
+  renderCart();
+}
+function calcChange(){var total=STATE.cart.reduce(function(s,c){return s+c.price*c.qty;},0);var paid=parseFloat(document.getElementById('amount-paid').value)||0;document.getElementById('change-display').textContent=paid?'Change: '+kes(Math.max(0,paid-total)):'';}
+function processSale(){
+  if(!STATE.cart.length){toast('Cart is empty','error');return;}
+  var total=STATE.cart.reduce(function(s,c){return s+c.price*c.qty;},0);
+  var custName=document.getElementById('cust-name').value||'Walk-in';
+  if(STATE.payMethod==='Credit'&&custName==='Walk-in'){toast('Customer name required for credit sales','error');return;}
+  var paid=STATE.payMethod==='Cash'?(parseFloat(document.getElementById('amount-paid').value)||total):total;
+  if(STATE.payMethod==='Cash'&&paid<total){toast('Amount paid is less than total','error');return;}
+  var btn=document.getElementById('btn-charge');
+  btn.disabled=true;btn.innerHTML='Processing...';
+  var savedItems=STATE.cart.slice();
+  var saleData={items:STATE.cart,total:total,paymentMethod:STATE.payMethod,amountPaid:paid,change:Math.max(0,paid-total),customerName:custName,customerPhone:document.getElementById('cust-phone').value,cashier:STATE.user?STATE.user.name:'Cashier',creditDueDate:document.getElementById('credit-due').value||''};
+  google.script.run
+    .withSuccessHandler(function(r){
+      if(r.success){
+        toast(STATE.payMethod==='Credit'?'Credit sale recorded! Receipt: '+r.receipt:'Sale complete! Receipt: '+r.receipt,STATE.payMethod==='Credit'?'info':'success');
+        showReceipt(r.receipt,total,STATE.payMethod,paid,Math.max(0,paid-total),custName,savedItems);
+        STATE.cart=[];renderCart();
+        document.getElementById('cust-name').value='';
+        document.getElementById('cust-phone').value='';
+        document.getElementById('amount-paid').value='';
+        document.getElementById('credit-due').value='';
+        loadInventory();
+      }else{toast(r.error,'error');btn.disabled=false;renderCart();}
+    })
+    .withFailureHandler(function(e){toast(e.message,'error');btn.disabled=false;renderCart();})
+    .createSale(saleData);
+}
+function showReceipt(receiptNo,total,payment,paid,change,customer,items){
+  var rows=(items||[]).map(function(i){return'<div class="r-row"><span>'+i.name+' x'+i.qty+'</span><span>'+kes(i.price*i.qty)+'</span></div>';}).join('');
+  var creditNote=payment==='Credit'?'<div style="background:#FEF3C7;padding:8px;text-align:center;font-size:11px;margin-top:8px;font-weight:bold">CREDIT SALE — PAYMENT PENDING</div>':'';
+  document.getElementById('receipt-content').innerHTML='<div class="receipt"><div class="r-logo">'+(STATE.settings.shopName||'HardwareHub Pro')+'</div><div class="r-center">'+(STATE.settings.address||'')+'<br>'+new Date().toLocaleString()+'</div><div class="r-divider"></div><div class="r-row"><span><b>Receipt</b></span><span>'+receiptNo+'</span></div><div class="r-row"><span>Customer</span><span>'+(customer||'Walk-in')+'</span></div><div class="r-divider"></div>'+rows+'<div class="r-divider"></div><div class="r-row r-total"><span>TOTAL</span><span>'+kes(total)+'</span></div><div class="r-row"><span>Payment</span><span>'+payment+'</span></div>'+(payment==='Cash'?'<div class="r-row"><span>Change</span><span>'+kes(change)+'</span></div>':'')+creditNote+'<div class="r-divider"></div><div class="r-footer">'+(STATE.settings.receiptFooter||'Thank you for your business!')+'</div></div>';
+  openModal('modal-receipt');
+}
+
+// ─── CUSTOMERS ────────────────────────────────────────────────────────────────
+function loadCustomers(){document.getElementById('cust-table').innerHTML='<div class="loading"><div class="spinner"></div>Loading...</div>';google.script.run.withSuccessHandler(function(r){if(r.success){STATE.customers=r.data;renderCustomersTable(r.data);}}).getCustomers();}
+function renderCustomersTable(data){
+  if(!data||!data.length){document.getElementById('cust-table').innerHTML='<div style="padding:30px;text-align:center;color:#aaa">No customers yet.</div>';return;}
+  var rows=data.map(function(c){return'<tr><td><strong>'+c.name+'</strong></td><td>'+(c.businessName||'—')+'</td><td>'+(c.phone||'—')+'</td><td><strong>'+kes(c.totalSpent)+'</strong></td><td>'+c.visits+'</td><td>'+fmt(c.dateAdded)+'</td><td><button class="btn btn-sm btn-danger" onclick="delCustomer(\''+c.id+'\')">Delete</button></td></tr>';}).join('');
+  document.getElementById('cust-table').innerHTML='<table><thead><tr><th>Name</th><th>Business</th><th>Phone</th><th>Total Spent</th><th>Visits</th><th>Since</th><th>Action</th></tr></thead><tbody>'+rows+'</tbody></table>';
+}
+function filterCustomers(q){renderCustomersTable(STATE.customers.filter(function(c){return!q||c.name.toLowerCase().includes(q.toLowerCase())||(c.phone&&c.phone.includes(q));}));}
+function openAddCustomer(){openModal('modal-customer');}
+function saveCustomer(){var name=document.getElementById('nc-name').value.trim();if(!name){toast('Name is required','error');return;}google.script.run.withSuccessHandler(function(r){if(r.success){toast('Customer saved!');closeModal('modal-customer');['nc-name','nc-phone','nc-email','nc-biz','nc-notes'].forEach(function(id){document.getElementById(id).value='';});loadCustomers();}else toast(r.error,'error');}).addCustomer({name:name,phone:document.getElementById('nc-phone').value,email:document.getElementById('nc-email').value,businessName:document.getElementById('nc-biz').value,notes:document.getElementById('nc-notes').value});}
+function delCustomer(id){if(!confirm('Delete this customer?'))return;google.script.run.withSuccessHandler(function(r){if(r.success){toast('Deleted');loadCustomers();}else toast(r.error,'error');}).deleteCustomer(id);}
+
+// ─── SALES HISTORY ────────────────────────────────────────────────────────────
+function loadSalesHistory(){document.getElementById('sales-table').innerHTML='<div class="loading"><div class="spinner"></div>Loading...</div>';google.script.run.withSuccessHandler(function(r){if(r.success){STATE.sales=r.data;renderSalesTable(r.data);}}).getSales(200);}
+function renderSalesTable(data){
+  if(!data||!data.length){document.getElementById('sales-table').innerHTML='<div style="padding:30px;text-align:center;color:#aaa">No sales yet.</div>';return;}
+  var rows=data.map(function(s){var bc=s.payment==='Credit'?'badge-purple':s.payment==='M-Pesa'?'badge-green':'badge-blue';return'<tr style="cursor:pointer" onclick="viewReceipt(\''+s.id+'\')"><td>'+fmt(s.date)+(s.time?' '+s.time:'')+'</td><td><strong>'+s.receiptNo+'</strong></td><td>'+(s.customer||'Walk-in')+'</td><td><strong>'+kes(s.total)+'</strong></td><td><span class="badge '+bc+'">'+s.payment+'</span></td><td>'+(s.cashier||'—')+'</td></tr>';}).join('');
+  document.getElementById('sales-table').innerHTML='<table><thead><tr><th>Date</th><th>Receipt</th><th>Customer</th><th>Total</th><th>Payment</th><th>Cashier</th></tr></thead><tbody>'+rows+'</tbody></table>';
+}
+function filterSales(q){renderSalesTable(STATE.sales.filter(function(s){return!q||(s.customer&&s.customer.toLowerCase().includes(q.toLowerCase()))||(s.receiptNo&&s.receiptNo.includes(q));}));}
+function viewReceipt(saleId){
+  var sale=STATE.sales.find(function(s){return s.id===saleId;});if(!sale)return;
+  google.script.run.withSuccessHandler(function(r){
+    var rows=(r.success?r.data:[]).map(function(i){return'<div class="r-row"><span>'+i.name+' x'+i.qty+'</span><span>'+kes(i.price*i.qty)+'</span></div>';}).join('');
+    document.getElementById('receipt-content').innerHTML='<div class="receipt"><div class="r-logo">'+(STATE.settings.shopName||'HardwareHub Pro')+'</div><div class="r-center">'+fmt(sale.date)+'</div><div class="r-divider"></div><div class="r-row"><span><b>Receipt</b></span><span>'+sale.receiptNo+'</span></div><div class="r-row"><span>Customer</span><span>'+(sale.customer||'Walk-in')+'</span></div><div class="r-divider"></div>'+(rows||'<div style="color:#999;text-align:center;padding:8px">Items not recorded</div>')+'<div class="r-divider"></div><div class="r-row r-total"><span>TOTAL</span><span>'+kes(sale.total)+'</span></div><div class="r-row"><span>Payment</span><span>'+sale.payment+'</span></div><div class="r-divider"></div><div class="r-footer">'+(STATE.settings.receiptFooter||'Thank you!')+'</div></div>';
+    openModal('modal-receipt');
+  }).getSaleItems(saleId);
+}
+
+// ─── EXPENSES ─────────────────────────────────────────────────────────────────
+function loadExpenses(){document.getElementById('exp-table').innerHTML='<div class="loading"><div class="spinner"></div>Loading...</div>';google.script.run.withSuccessHandler(function(r){if(r.success){STATE.expenses=r.data;renderExpensesTable(r.data);}}).getExpenses();}
+function renderExpensesTable(data){
+  if(!data||!data.length){document.getElementById('exp-table').innerHTML='<div style="padding:30px;text-align:center;color:#aaa">No expenses yet.</div>';return;}
+  var total=data.reduce(function(s,e){return s+Number(e.amount);},0);
+  var rows=data.map(function(e){return'<tr><td>'+fmt(e.date)+'</td><td><span class="badge badge-blue">'+e.category+'</span></td><td>'+e.description+'</td><td><strong>'+kes(e.amount)+'</strong></td><td>'+(e.recordedBy||'—')+'</td><td style="white-space:nowrap"><button class="btn btn-sm btn-secondary" style="margin-right:4px" onclick="editExpense(\''+e.id+'\')">Edit</button><button class="btn btn-sm btn-danger" onclick="delExpense(\''+e.id+'\')">Del</button></td></tr>';}).join('');
+  document.getElementById('exp-table').innerHTML='<table><thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th><th>By</th><th>Actions</th></tr></thead><tbody>'+rows+'<tr style="background:var(--light)"><td colspan="3"><strong>TOTAL</strong></td><td><strong>'+kes(total)+'</strong></td><td colspan="2"></td></tr></tbody></table>';
+}
+function filterExpenses(q){renderExpensesTable(STATE.expenses.filter(function(e){return!q||e.description.toLowerCase().includes(q.toLowerCase())||e.category.toLowerCase().includes(q.toLowerCase());}));}
+function openAddExpense(){document.getElementById('exp-id').value='';document.getElementById('exp-modal-title').textContent='Add Expense';['exp-desc','exp-amount','exp-notes'].forEach(function(id){document.getElementById(id).value='';});openModal('modal-expense');}
+function editExpense(id){var e=STATE.expenses.find(function(x){return x.id===id;});if(!e)return;document.getElementById('exp-id').value=e.id;document.getElementById('exp-modal-title').textContent='Edit Expense';document.getElementById('exp-cat').value=e.category;document.getElementById('exp-desc').value=e.description;document.getElementById('exp-amount').value=e.amount;document.getElementById('exp-notes').value=e.notes||'';openModal('modal-expense');}
+function delExpense(id){if(!confirm('Delete this expense?'))return;google.script.run.withSuccessHandler(function(r){if(r.success){toast('Deleted');loadExpenses();}else toast(r.error,'error');}).deleteExpense(id);}
+function saveExpense(){var desc=document.getElementById('exp-desc').value.trim(),amount=document.getElementById('exp-amount').value,id=document.getElementById('exp-id').value;if(!desc||!amount){toast('Description and amount required','error');return;}var data={id:id,category:document.getElementById('exp-cat').value,description:desc,amount:amount,notes:document.getElementById('exp-notes').value,recordedBy:STATE.user?STATE.user.name:''};google.script.run.withSuccessHandler(function(r){if(r.success){toast(id?'Expense updated!':'Expense saved!');closeModal('modal-expense');document.getElementById('exp-id').value='';loadExpenses();}else toast(r.error,'error');})[id?'updateExpense':'addExpense'](data);}
+
+// ─── CREDIT TRACKER ───────────────────────────────────────────────────────────
+function loadCredit(){
+  document.getElementById('credit-table').innerHTML='<div class="loading"><div class="spinner"></div>Loading...</div>';
+  google.script.run.withSuccessHandler(function(r){
+    if(!r.success){toast(r.error,'error');return;}
+    STATE.credits=r.data;
+    var totalOwed=r.data.filter(function(c){return c.status!=='Paid';}).reduce(function(a,c){return a+c.balance;},0);
+    var overdue=r.data.filter(function(c){return c.status==='Overdue';});
+    var paid=r.data.filter(function(c){return c.status==='Paid';});
+    document.getElementById('credit-summary').innerHTML=
+      '<div class="credit-stat"><div class="cs-label">Total Outstanding</div><div class="cs-value">'+kes(totalOwed)+'</div></div>'+
+      '<div class="credit-stat overdue"><div class="cs-label">Overdue Accounts</div><div class="cs-value">'+overdue.length+'</div></div>'+
+      '<div class="credit-stat paid"><div class="cs-label">Paid This Month</div><div class="cs-value">'+paid.length+'</div></div>';
+    renderCreditTable(r.data);
+  }).getCredits();
+}
+function renderCreditTable(data){
+  if(!data||!data.length){document.getElementById('credit-table').innerHTML='<div style="padding:30px;text-align:center;color:#aaa">No credit records.</div>';return;}
+  var rows=data.map(function(c){
+    var bal=c.totalAmount-c.paidAmount;
+    var sc=c.status==='Paid'?'badge-green':c.status==='Overdue'?'badge-red':c.status==='Partial'?'badge-amber':'badge-purple';
+    var actions=c.status!=='Paid'?'<button class="btn btn-sm btn-credit" onclick="openCreditPay(\''+c.id+'\')">Record Payment</button>':'<span style="color:#059669;font-size:12px;font-weight:700">✓ PAID</span>';
+    return'<tr><td><strong>'+c.customer+'</strong><br><small style="color:var(--muted)">'+c.phone+'</small></td><td>'+c.receiptNo+'</td><td>'+fmt(c.date)+'</td><td>'+(c.dueDate?fmt(c.dueDate):'—')+'</td><td>'+kes(c.totalAmount)+'</td><td>'+kes(c.paidAmount)+'</td><td><strong style="color:'+(bal>0?'var(--red)':'var(--green2)')+'">'+kes(bal)+'</strong></td><td><span class="badge '+sc+'">'+c.status+'</span></td><td>'+actions+'</td></tr>';
+  }).join('');
+  document.getElementById('credit-table').innerHTML='<table><thead><tr><th>Customer</th><th>Receipt</th><th>Date</th><th>Due</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th>Action</th></tr></thead><tbody>'+rows+'</tbody></table>';
+}
+function filterCredit(q){var st=document.getElementById('credit-status-filter').value;renderCreditTable(STATE.credits.filter(function(c){return(!q||c.customer.toLowerCase().includes(q.toLowerCase()))&&(!st||c.status===st);}));}
+function openCreditPay(id){var c=STATE.credits.find(function(x){return x.id===id;});if(!c)return;document.getElementById('cp-credit-id').value=id;var bal=c.totalAmount-c.paidAmount;document.getElementById('cp-info').innerHTML='<strong>'+c.customer+'</strong> — '+c.receiptNo+'<br>Total: '+kes(c.totalAmount)+' | Paid: '+kes(c.paidAmount)+' | <strong style="color:var(--red)">Balance: '+kes(bal)+'</strong>';document.getElementById('cp-amount').value='';document.getElementById('cp-notes').value='';openModal('modal-credit-pay');}
+function saveCreditPayment(){
+  var id=document.getElementById('cp-credit-id').value;
+  var amount=parseFloat(document.getElementById('cp-amount').value)||0;
+  if(!amount){toast('Enter amount paid','error');return;}
+  google.script.run
+    .withSuccessHandler(function(r){
+      if(r.success){
+        toast('Payment recorded! Balance: '+kes(Math.max(0,r.balance)));
+        closeModal('modal-credit-pay');
+        loadCredit();
+      }else toast(r.error,'error');
+    })
+    .withFailureHandler(function(e){toast(e.message,'error');})
+    .recordCreditPayment({creditId:id,amount:amount,paymentMethod:document.getElementById('cp-method').value,notes:document.getElementById('cp-notes').value});
+}
+
+// ─── REPORTS ──────────────────────────────────────────────────────────────────
+function runReport(type){
+  var start=document.getElementById('rpt-start').value,end=document.getElementById('rpt-end').value;
+  if(!start||!end){var now=new Date(),y=now.getFullYear(),m=now.getMonth()+1;start=y+'-'+String(m).padStart(2,'0')+'-01';end=new Date(y,m,0).toISOString().slice(0,10);document.getElementById('rpt-start').value=start;document.getElementById('rpt-end').value=end;}
+  var out=document.getElementById('report-output');
+  out.innerHTML='<div class="loading"><div class="spinner"></div>Generating...</div>';
+  if(type==='pl'){google.script.run.withSuccessHandler(function(r){if(!r.success){toast(r.error,'error');return;}var d=r.data;out.innerHTML='<div class="card"><div class="card-header"><div class="card-title">Profit & Loss — '+start+' to '+end+'</div></div><div class="card-body">'+plRow('Total Revenue',d.revenue,'green')+plRow('Cost of Goods Sold',d.cogs,'red')+plRow('Gross Profit',d.grossProfit,d.grossProfit>=0?'green':'red')+'<div style="height:1px;background:var(--rule);margin:12px 0"></div>'+plRow('Total Expenses',d.expenses,'amber')+'<div style="height:1px;background:var(--rule);margin:12px 0"></div>'+plRow('Net Profit',d.netProfit,d.netProfit>=0?'green':'red',true)+'<div style="color:var(--muted);font-size:12px;margin-top:12px">Gross Margin: <strong>'+d.grossMargin+'%</strong> &nbsp;|&nbsp; Net Margin: <strong>'+d.netMargin+'%</strong></div></div></div>';}).getProfitLoss(start,end);}
+  else if(type==='sales'){google.script.run.withSuccessHandler(function(r){if(!r.success){toast(r.error,'error');return;}var rows=r.data.map(function(s){var bc=s.payment==='Credit'?'badge-purple':s.payment==='M-Pesa'?'badge-green':'badge-blue';return'<tr><td>'+fmt(s.date)+'</td><td>'+s.receiptNo+'</td><td>'+(s.customer||'Walk-in')+'</td><td>'+kes(s.total)+'</td><td><span class="badge '+bc+'">'+s.payment+'</span></td><td>'+s.cashier+'</td></tr>';}).join('');out.innerHTML='<div class="card"><div class="card-header"><div class="card-title">Sales Report — '+start+' to '+end+' &nbsp;<strong>'+kes(r.total)+'</strong></div></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Receipt</th><th>Customer</th><th>Total</th><th>Payment</th><th>Cashier</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6" style="text-align:center;color:#aaa">No sales</td></tr>')+'</tbody></table></div></div>';}).getSalesReport(start,end);}
+  else if(type==='lowstock'){google.script.run.withSuccessHandler(function(r){if(!r.success){toast(r.error,'error');return;}var rows=r.data.map(function(p){return'<tr><td><strong>'+p.name+'</strong></td><td>'+p.category+'</td><td><strong style="color:var(--red)">'+p.stock+'</strong></td><td>'+p.minStock+'</td><td><span class="badge '+(p.status==='Out of Stock'?'badge-red':'badge-amber')+'">'+p.status+'</span></td><td>'+kes(p.sellingPrice)+'</td></tr>';}).join('');out.innerHTML='<div class="card"><div class="card-header"><div class="card-title">Low Stock Report</div></div><div class="table-wrap"><table><thead><tr><th>Product</th><th>Category</th><th>Current Stock</th><th>Min Level</th><th>Status</th><th>Price</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6" style="text-align:center;color:green;padding:20px">All stock levels OK ✓</td></tr>')+'</tbody></table></div></div>';}).getLowStockReport();}
+  else if(type==='credit'){google.script.run.withSuccessHandler(function(r){if(!r.success){toast(r.error,'error');return;}var rows=r.data.map(function(c){var sc=c.status==='Overdue'?'badge-red':c.status==='Partial'?'badge-amber':'badge-purple';return'<tr><td><strong>'+c.customer+'</strong></td><td>'+c.receiptNo+'</td><td>'+(c.dueDate?fmt(c.dueDate):'—')+'</td><td>'+kes(c.totalAmount)+'</td><td>'+kes(c.paidAmount)+'</td><td><strong style="color:var(--red)">'+kes(c.balance)+'</strong></td><td><span class="badge '+sc+'">'+c.status+'</span></td></tr>';}).join('');out.innerHTML='<div class="card"><div class="card-header"><div class="card-title">Credit Summary &nbsp; Total Outstanding: <span style="color:var(--red)">'+kes(r.totalOwed)+'</span></div></div><div class="table-wrap"><table><thead><tr><th>Customer</th><th>Receipt</th><th>Due Date</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th></tr></thead><tbody>'+(rows||'<tr><td colspan="7" style="text-align:center;color:green;padding:20px">No outstanding credit ✓</td></tr>')+'</tbody></table></div></div>';}).getCreditReport();}
+}
+function plRow(l,v,c,b){var col=c==='green'?'#059669':c==='red'?'var(--red)':'var(--amber)';return'<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--light);'+(b?'font-size:16px;font-weight:800;':'')+'"><span>'+(b?'<strong>':'')+l+(b?'</strong>':'')+'</span><span style="color:'+col+';font-weight:700">'+kes(v)+'</span></div>';}
+
+// ─── SETTINGS ─────────────────────────────────────────────────────────────────
+function loadSettingsForm(){
+  document.getElementById('settings-form').innerHTML='<div class="loading"><div class="spinner"></div>Loading...</div>';
+  google.script.run.withSuccessHandler(function(r){
+    if(!r.success)return;var s=r.data;
+    document.getElementById('settings-form').innerHTML='<div class="form-row"><div class="field"><label>Shop Name</label><input type="text" id="s-name" value="'+(s.shopName||'HardwareHub Pro')+'"></div><div class="field"><label>Currency</label><input type="text" id="s-currency" value="'+(s.currency||'KES')+'"></div></div><div class="field"><label>Address</label><input type="text" id="s-address" value="'+(s.address||'')+'"></div><div class="form-row"><div class="field"><label>Phone</label><input type="text" id="s-phone" value="'+(s.phone||'')+'"></div><div class="field"><label>Email</label><input type="text" id="s-email" value="'+(s.email||'')+'"></div></div><div class="form-row"><div class="field"><label>Low Stock Alert</label><input type="number" id="s-lowstock" value="'+(s.lowStockAlert||5)+'"></div><div class="field"><label>Default Credit Days</label><input type="number" id="s-creditdays" value="'+(s.creditDays||14)+'"></div></div><div class="field"><label>Receipt Footer</label><input type="text" id="s-footer" value="'+(s.receiptFooter||'Thank you for your business!')+'"></div><button class="btn btn-primary" style="margin-top:8px" onclick="saveSettingsForm()">Save Settings</button>';
+  }).getSettings();
+}
+function saveSettingsForm(){var data={shopName:document.getElementById('s-name').value,currency:document.getElementById('s-currency').value,address:document.getElementById('s-address').value,phone:document.getElementById('s-phone').value,email:document.getElementById('s-email').value,lowStockAlert:document.getElementById('s-lowstock').value,creditDays:document.getElementById('s-creditdays').value,receiptFooter:document.getElementById('s-footer').value};google.script.run.withSuccessHandler(function(r){if(r.success){STATE.settings=data;toast('Settings saved!');}else toast(r.error,'error');}).saveSettings(data);}
+
+// INIT
+(function(){var now=new Date(),y=now.getFullYear(),m=now.getMonth()+1;document.getElementById('rpt-start').value=y+'-'+String(m).padStart(2,'0')+'-01';document.getElementById('rpt-end').value=new Date(y,m,0).toISOString().slice(0,10);})();
+</script>
+</body>
+</html>
